@@ -33,8 +33,7 @@ class BoardRecognizer(private val storedTemplates: String? = null) {
         bitmap.getPixels(grid, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         val old = previousGrid
         if (old != null && old.size == grid.size && repeats >= 2) {
-            val difference = grid.indices.step(7).sumOf { colorDistance(grid[it], old[it]).toDouble() }
-            if (difference / (grid.size / 7) < 0.003) return null
+            if (!cellsChanged(grid, old, bitmap.width, bitmap.height)) return null
         }
         previousGrid = grid
         reliable = false
@@ -95,6 +94,22 @@ class BoardRecognizer(private val storedTemplates: String? = null) {
         board.doMove(move)
         reliable = true
         return RecognizedPosition(board.fen, whiteBelow, ++revision)
+    }
+
+    private fun cellsChanged(current: IntArray, previous: IntArray, width: Int, height: Int): Boolean {
+        val cellWidth = width / 8
+        val cellHeight = height / 8
+        for (row in 0..7) for (column in 0..7) {
+            var difference = 0f
+            var samples = 0
+            for (y in 2 until cellHeight - 2 step 3) for (x in 2 until cellWidth - 2 step 3) {
+                val index = (row * cellHeight + y) * width + column * cellWidth + x
+                difference += colorDistance(current[index], previous[index])
+                samples++
+            }
+            if (difference / samples.coerceAtLeast(1) >= 0.015f) return true
+        }
+        return false
     }
 
     private fun confirm(key: String): Boolean {
