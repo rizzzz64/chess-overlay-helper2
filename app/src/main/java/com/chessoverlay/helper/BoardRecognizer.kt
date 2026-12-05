@@ -46,8 +46,6 @@ class BoardRecognizer(private val storedTemplates: String? = null) {
                 else -> inferWhiteBelow(patches)
             }
             val squares = if (whiteBelow) start else start.reversed()
-            // K and Q occupy different files depending on board orientation.
-            if (!looksLikeBackRank(patches, squares)) return null
             if (!confirm("start")) return null
             for (index in patches.indices) {
                 templates.getOrPut(squares[index] to parity(index), ::mutableListOf).add(patches[index])
@@ -92,6 +90,16 @@ class BoardRecognizer(private val storedTemplates: String? = null) {
         }
         if (!confirm(move.toString())) return null
         board.doMove(move)
+        val next = placement(board.fen)
+        for (index in next.indices) {
+            val piece = next[index]
+            if (piece == '.' || piece == current[index]) continue
+            val key = piece to parity(index)
+            val excerpts = templates.getOrPut(key, ::mutableListOf)
+            if (excerpts.size < 6 && excerpts.none { it.distance(ordered[index]) < 0.045f }) {
+                excerpts.add(ordered[index])
+            }
+        }
         reliable = true
         return RecognizedPosition(board.fen, whiteBelow, ++revision)
     }
@@ -124,21 +132,15 @@ class BoardRecognizer(private val storedTemplates: String? = null) {
             (i in 16..47) == (patches[i].density < empty + 0.07f)
         } >= 60 &&
             patches.subList(8, 16).count { it.density > empty + 0.07f } >= 7 &&
-            patches.subList(48, 56).count { it.density > empty + 0.07f } >= 7
+            patches.subList(48, 56).count { it.density > empty + 0.07f } >= 7 &&
+            listOf(8, 9, 48, 49).all { first ->
+                (first + 2..first + 6 step 2).count { patches[first].distance(patches[it]) <= 0.19f } >= 2
+            }
     }
 
     private fun inferWhiteBelow(patches: List<Patch>) =
         patches.subList(48, 56).sumOf { it.tone.toDouble() } >=
             patches.subList(8, 16).sumOf { it.tone.toDouble() }
-
-    private fun looksLikeBackRank(patches: List<Patch>, squares: String): Boolean {
-        for (rank in listOf(0, 56)) {
-            if (patches[rank].distance(patches[rank + 7]) > 0.45f ||
-                patches[rank + 1].distance(patches[rank + 6]) > 0.45f ||
-                squares[rank + 3].lowercaseChar() !in "qk") return false
-        }
-        return true
-    }
 
     private fun patch(grid: IntArray, width: Int, height: Int, index: Int): Patch {
         val originX = index % 8 * width / 8
