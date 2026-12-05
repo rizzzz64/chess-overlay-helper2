@@ -48,11 +48,15 @@ class ScreenCaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (projection != null) return START_NOT_STICKY
+        if (intent == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         @Suppress("DEPRECATION")
         val token = if (Build.VERSION.SDK_INT >= 33) {
-            intent?.getParcelableExtra("capture", Intent::class.java)
+            intent.getParcelableExtra("capture", Intent::class.java)
         } else {
-            intent?.getParcelableExtra<Intent>("capture")
+            intent.getParcelableExtra<Intent>("capture")
         }
         if (token == null) {
             stopSelf()
