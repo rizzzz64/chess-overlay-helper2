@@ -1,0 +1,8 @@
+Stockfish 19 is distributed under GPL version 3. The bundled executables are
+the unchanged official Android arm64-universal and armv7-neon builds.
+
+Release, executable archives and corresponding source:
+https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+https://github.com/official-stockfish/Stockfish/tree/sf_19
+
+The enclosed stockfish-gpl-3.0.txt contains the full license.

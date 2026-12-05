@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Chess Overlay Helper</string>
     <string name="accessibility_label">Chess Overlay Helper</string>
-    <string name="accessibility_description">Служба для управления шахматными ходами. В этой версии жесты не выполняются.</string>
+    <string name="accessibility_description">Выполняет жесты на экране в режиме автоигры и при запуске теста.</string>
     <string name="overlay_settings">Настроить доступ к оверлею</string>
     <string name="accessibility_settings">Настроить специальные возможности</string>
     <string name="overlay_status">Оверлей: %1$s</string>
